@@ -28,7 +28,7 @@ import {
   Clock,
   Calendar
 } from 'lucide-react';
-import { getWeatherMockData } from '../utils/mock';
+import axios from 'axios';
 
 const WeatherApp = () => {
   const [searchCity, setSearchCity] = useState('');
