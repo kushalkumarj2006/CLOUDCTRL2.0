@@ -9,11 +9,20 @@ logger = logging.getLogger(__name__)
 
 class WeatherService:
     def __init__(self):
+        # Explicitly load environment variables
+        from dotenv import load_dotenv
+        from pathlib import Path
+        
+        ROOT_DIR = Path(__file__).parent.parent
+        load_dotenv(ROOT_DIR / '.env')
+        
         self.api_key = os.getenv("WEATHER_API_KEY")
         self.base_url = "https://api.weatherapi.com/v1"
         
         if not self.api_key:
             logger.warning("WEATHER_API_KEY not found in environment variables")
+        else:
+            logger.info(f"Weather API key loaded successfully (key starts with: {self.api_key[:10]}...)")
     
     async def get_current_weather(self, city: str) -> WeatherResponse:
         """
