@@ -54,17 +54,46 @@ const WeatherApp = () => {
   const fetchWeatherData = async (city) => {
     setLoading(true);
     try {
-      // Using mock data for now - will be replaced with actual API
-      const data = await getWeatherMockData(city);
-      setWeatherData(data);
+      // Using actual backend API
+      const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+      const response = await axios.get(`${BACKEND_URL}/api/weather/current?city=${encodeURIComponent(city)}`);
+      
+      setWeatherData(response.data);
       toast({
         title: "Weather Updated",
         description: `Weather data loaded for ${city}`,
       });
     } catch (error) {
+      console.error('Weather API Error:', error);
+      
+      let errorMessage = "Failed to fetch weather data";
+      
+      if (error.response) {
+        // Server responded with error status
+        switch (error.response.status) {
+          case 404:
+            errorMessage = `City "${city}" not found. Please check the spelling and try again.`;
+            break;
+          case 401:
+            errorMessage = "Weather service authentication failed. Please try again later.";
+            break;
+          case 429:
+            errorMessage = "Too many requests. Please wait a moment and try again.";
+            break;
+          case 500:
+            errorMessage = "Weather service is temporarily unavailable. Please try again later.";
+            break;
+          default:
+            errorMessage = error.response.data?.detail || "Failed to fetch weather data";
+        }
+      } else if (error.request) {
+        // Network error
+        errorMessage = "Network error. Please check your connection and try again.";
+      }
+      
       toast({
         title: "Error",
-        description: "Failed to fetch weather data",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
